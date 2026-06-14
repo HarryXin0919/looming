@@ -1,0 +1,23 @@
+# systemd unit for an always-on Looming loop that survives reboots.
+# 1. Edit User=, WorkingDirectory=, and the --max-cost below.
+# 2. cp supervisor/looming.service ~/.config/systemd/user/looming.service
+# 3. systemctl --user daemon-reload && systemctl --user enable --now looming
+# 4. journalctl --user -u looming -f      # follow the logs
+
+[Unit]
+Description=Looming autonomous loop
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/your-project
+# `looming` must be on PATH (npm i -g looming). Claude Code must already be logged in for this user.
+ExecStart=looming run --max-cost 5 --delay 10
+Restart=always
+RestartSec=15
+# Stop gracefully: Looming traps SIGTERM and exits after the current iteration.
+KillSignal=SIGTERM
+TimeoutStopSec=300
+
+[Install]
+WantedBy=default.target

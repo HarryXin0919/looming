@@ -1,0 +1,43 @@
+{
+  "name": "looming",
+  "version": "0.1.0",
+  "description": "Autonomous loop daemon for Claude Code: keep an agent working a durable mission, backlog and journal across fresh `claude -p` sessions — until you interrupt it.",
+  "type": "module",
+  "bin": {
+    "looming": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "agent",
+    "autonomous",
+    "loop",
+    "agentic",
+    "ralph",
+    "daemon",
+    "ai",
+    "automation"
+  ],
+  "author": "Harry Xin",
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

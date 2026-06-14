@@ -1,0 +1,23 @@
+<svg width="720" height="220" viewBox="0 0 720 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Looming — stop prompting, start looping">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#818cf8"/>
+      <stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#161b22"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="220" rx="22" fill="url(#bg)"/>
+  <!-- continuous-loop motif: concentric arcs that don't quite close = "keeps going" -->
+  <g transform="translate(116,110)" fill="none" stroke="url(#g)" stroke-linecap="round">
+    <path d="M 0 -64 A 64 64 0 1 1 -45 45" stroke-width="9" opacity="0.30"/>
+    <path d="M 0 -44 A 44 44 0 1 1 -31 31" stroke-width="9" opacity="0.55"/>
+    <path d="M 0 -24 A 24 24 0 1 1 -17 17" stroke-width="9" opacity="0.95"/>
+    <!-- arrowhead on the outer arc -->
+    <path d="M -45 45 l -12 -3 m 12 3 l 3 -12" stroke-width="9" stroke="#c084fc"/>
+  </g>
+  <text x="244" y="104" font-family="ui-sans-serif,Segoe UI,Helvetica,Arial,sans-serif" font-size="62" font-weight="800" fill="#e6edf3" letter-spacing="-1">looming</text>
+  <text x="247" y="146" font-family="ui-sans-serif,Segoe UI,Helvetica,Arial,sans-serif" font-size="21" font-weight="500" fill="#8b949e">stop prompting · start looping</text>
+</svg>
