@@ -4,6 +4,7 @@
 
 <p>
 <a href="https://www.npmjs.com/package/looming"><img src="https://img.shields.io/npm/v/looming?color=818cf8&label=npm" alt="npm"></a>
+<a href="https://github.com/HarryXin0919/looming/actions/workflows/ci.yml"><img src="https://github.com/HarryXin0919/looming/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="https://github.com/HarryXin0919/looming/stargazers"><img src="https://img.shields.io/github/stars/HarryXin0919/looming?color=818cf8&label=stars" alt="GitHub stars"></a>
 <img src="https://img.shields.io/badge/node-%E2%89%A518-818cf8" alt="node >=18">
 <img src="https://img.shields.io/badge/license-MIT-c084fc" alt="MIT">

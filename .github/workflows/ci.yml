@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Smoke-test the CLI (no Claude call)
+        run: |
+          node dist/cli.js --version
+          node dist/cli.js init -d /tmp/smoke
+          node dist/cli.js status -d /tmp/smoke
+          node dist/cli.js run -d /tmp/smoke --dry-run --max-iterations 1
