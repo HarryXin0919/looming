@@ -34,6 +34,10 @@ export interface DaemonState {
   lastSessionId?: string;
   totalCostUsd: number;
   status: 'idle' | 'running' | 'stopped' | 'paused';
+  // 每日预算窗口（按本地日期滚动，跨重启持久）
+  dayKey?: string;        // 'YYYY-MM-DD'(本地)
+  dayCostUsd?: number;    // 今日累计花费
+  dayTokens?: number;     // 今日累计 token
 }
 
 // 每轮 claude 必须在回复结尾输出的结构化报告（循环据此更新待办/日志）

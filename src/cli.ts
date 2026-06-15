@@ -42,6 +42,8 @@ function configFromOpts(o: any): Config {
     delaySec: o.delay !== undefined ? num(o.delay) : undefined,
     maxIterations: o.maxIterations !== undefined ? num(o.maxIterations) : undefined,
     maxCostUsd: o.maxCost !== undefined ? num(o.maxCost) : undefined,
+    maxDailyCostUsd: o.maxDailyCost !== undefined ? num(o.maxDailyCost) : undefined,
+    maxDailyTokens: o.maxDailyTokens !== undefined ? num(o.maxDailyTokens) : undefined,
     freshContext: o.continueSession ? false : undefined,
     dryRun: !!o.dryRun,
   });
@@ -74,6 +76,8 @@ program.command('run', { isDefault: true })
   .option('--delay <sec>', '每轮之间的间隔秒数', '5')
   .option('--max-iterations <n>', '最多跑多少轮（0=不限）', '0')
   .option('--max-cost <usd>', '累计花费上限（美元，0=不限）', '0')
+  .option('--max-daily-cost <usd>', '每日花费上限（美元，达标即暂停；跨重启按本地日期滚动，0=不限）', '0')
+  .option('--max-daily-tokens <n>', '每日 token 上限（达标即暂停，0=不限）', '0')
   .option('--continue-session', '续接上一个 claude 会话而非每轮全新（默认全新，Ralph 哲学）')
   .option('--dry-run', '只打印本轮 prompt，不调用 claude')
   .action((o) => { runLoop(configFromOpts(o)); });
@@ -92,6 +96,7 @@ program.command('status')
     log.info(`目录   ${cfg.dir}`);
     log.info(`使命   ${mission.trim()}`);
     log.info(`状态   ${st.status} · 第 ${st.iteration} 轮 · 累计 $${st.totalCostUsd.toFixed(4)}`);
+    if (st.dayKey) log.info(`今日   ${st.dayKey} · $${(st.dayCostUsd || 0).toFixed(4)} · ${st.dayTokens || 0} tok`);
     log.info(`待办   todo:${counts.todo || 0} doing:${counts.doing || 0} blocked:${counts.blocked || 0} done:${counts.done || 0}`);
     const recent = readRecentJournal(cfg, 5);
     if (recent.length) {

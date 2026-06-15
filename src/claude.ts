@@ -10,6 +10,7 @@ export interface ClaudeResult {
   sessionId?: string;
   costUsd?: number;
   numTurns?: number;
+  tokens?: number;
   errorKind?: ErrorKind;
   exitCode: number | null;
 }
@@ -54,6 +55,10 @@ export function runClaude(prompt: string, cfg: Config, resumeSessionId?: string)
       if (parsed && typeof parsed === 'object') {
         const isErr = parsed.is_error === true || parsed.status === 'error' || code !== 0;
         const resultText = typeof parsed.result === 'string' ? parsed.result : stdout;
+        const u = parsed.usage;
+        const tokens = u && typeof u === 'object'
+          ? (u.input_tokens || 0) + (u.output_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0)
+          : undefined;
         resolve({
           ok: !isErr,
           isError: isErr,
@@ -61,6 +66,7 @@ export function runClaude(prompt: string, cfg: Config, resumeSessionId?: string)
           sessionId: parsed.session_id,
           costUsd: typeof parsed.total_cost_usd === 'number' ? parsed.total_cost_usd : undefined,
           numTurns: typeof parsed.num_turns === 'number' ? parsed.num_turns : undefined,
+          tokens,
           errorKind: isErr ? classify(resultText + ' ' + stderr) : undefined,
           exitCode: code,
         });

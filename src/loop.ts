@@ -4,7 +4,7 @@ import { buildPrompt, parseReport } from './prompt.js';
 import { runClaude } from './claude.js';
 import {
   readMission, readBacklog, readRecentJournal, appendJournal,
-  readState, writeState, applyReport, stopRequested, clearStop, isInitialized,
+  readState, writeState, applyReport, stopRequested, clearStop, isInitialized, rollDay,
 } from './state.js';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -18,6 +18,7 @@ export async function runLoop(cfg: Config) {
   clearStop(cfg);
 
   const state = readState(cfg);
+  rollDay(state);
   state.status = 'running';
   if (!state.startedAt) state.startedAt = new Date().toISOString();
   writeState(cfg, state);
@@ -38,13 +39,24 @@ export async function runLoop(cfg: Config) {
   log.info(`目录 ${cfg.dir}`);
   log.info(`模型 ${cfg.model || '(Claude Code 默认)'} · 权限 ${cfg.permissionMode}${cfg.dangerouslySkipPermissions ? ' + skip' : ''} · 间隔 ${cfg.delaySec}s · 上下文 ${cfg.freshContext ? '每轮全新' : '续接会话'}`);
   if (cfg.maxIterations) log.info(`最多 ${cfg.maxIterations} 轮`);
-  if (cfg.maxCostUsd) log.info(`预算上限 $${cfg.maxCostUsd}`);
+  if (cfg.maxCostUsd) log.info(`累计预算上限 $${cfg.maxCostUsd}`);
+  if (cfg.maxDailyCostUsd) log.info(`每日预算上限 $${cfg.maxDailyCostUsd}（今日已用 $${(state.dayCostUsd || 0).toFixed(4)}）`);
+  if (cfg.maxDailyTokens) log.info(`每日 token 上限 ${cfg.maxDailyTokens}（今日已用 ${state.dayTokens || 0}）`);
   log.info('随时 Ctrl+C 打断。\n');
 
   while (!stopping) {
     if (stopRequested(cfg)) { log.warn('检测到 STOP 文件，停止。'); clearStop(cfg); break; }
     if (cfg.maxIterations && state.iteration >= cfg.maxIterations) { log.ok('达到最大轮数，停止。'); break; }
-    if (cfg.maxCostUsd && state.totalCostUsd >= cfg.maxCostUsd) { log.ok(`达到预算上限 $${cfg.maxCostUsd}，停止。`); break; }
+    if (cfg.maxCostUsd && state.totalCostUsd >= cfg.maxCostUsd) { log.ok(`达到累计预算上限 $${cfg.maxCostUsd}，停止。`); break; }
+    rollDay(state);
+    if (cfg.maxDailyCostUsd && (state.dayCostUsd || 0) >= cfg.maxDailyCostUsd) {
+      log.ok(`达到每日预算上限 $${cfg.maxDailyCostUsd}（今日 $${(state.dayCostUsd || 0).toFixed(4)}），暂停。明天或手动 \`looming run\` 继续。`);
+      state.status = 'paused'; writeState(cfg, state); break;
+    }
+    if (cfg.maxDailyTokens && (state.dayTokens || 0) >= cfg.maxDailyTokens) {
+      log.ok(`达到每日 token 上限 ${cfg.maxDailyTokens}（今日 ${state.dayTokens || 0} tok），暂停。`);
+      state.status = 'paused'; writeState(cfg, state); break;
+    }
 
     const backlog = readBacklog(cfg);
     const recent = readRecentJournal(cfg, cfg.journalContext);
@@ -96,6 +108,9 @@ export async function runLoop(cfg: Config) {
     rlAttempts = 0;
     state.lastSessionId = res.sessionId || state.lastSessionId;
     state.totalCostUsd += res.costUsd || 0;
+    rollDay(state);                                  // 跨零点先滚动，再把本轮计入当日
+    state.dayCostUsd = (state.dayCostUsd || 0) + (res.costUsd || 0);
+    state.dayTokens = (state.dayTokens || 0) + (res.tokens || 0);
 
     const report = parseReport(res.result);
     applyReport(cfg, report);

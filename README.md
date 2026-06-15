@@ -125,7 +125,7 @@ An autonomous loop runs **unattended** and takes real actions. Treat it accordin
 
 - **Run inside a git repo** you can `reset` — ideally a fresh worktree or sandbox.
 - **Write guardrails in `mission.md`** ("never force-push", "no destructive ops without a commit"). They go into every prompt.
-- Always set **`--max-cost`** so an overnight loop can't run away.
+- Always cap the budget so an overnight loop can't run away: **`--max-cost`** (lifetime total) and/or **`--max-daily-cost`** / **`--max-daily-tokens`** (per-day, auto-reset at local midnight, survive restarts). Daily caps matter more now that Anthropic meters `claude -p` / Agent-SDK usage on a separate credit at API rates (June 2026) — a per-day ceiling stops a runaway loop before it drains that credit.
 - `--dangerously-skip-permissions` makes it truly hands-off — use it only in a contained environment you trust. Without it, the loop blocks on the first un-allowed tool; pre-approve with `--allowed-tools` instead.
 
 ## 🎛️ Options
@@ -139,7 +139,9 @@ looming run [options]
       --dangerously-skip-permissions   no permission prompts (sandbox only)
       --delay <sec>                 pause between iterations (default 5)
       --max-iterations <n>          stop after n iterations (0 = unlimited)
-      --max-cost <usd>              stop after $usd total (0 = unlimited)
+      --max-cost <usd>              stop after $usd total, lifetime (0 = unlimited)
+      --max-daily-cost <usd>        pause when today's spend hits $usd (resets at local midnight; 0 = unlimited)
+      --max-daily-tokens <n>        pause when today's tokens hit n (resets at local midnight; 0 = unlimited)
       --continue-session            reuse one Claude session instead of fresh each loop
       --dry-run                     print the prompt and exit (no Claude call)
 

@@ -44,6 +44,17 @@ export function writeState(cfg: Config, s: DaemonState) {
   writeFileSync(cfg.statePath, JSON.stringify(s, null, 2), 'utf8');
 }
 
+// 本地日期键 'YYYY-MM-DD'（每日预算窗口用，按设备本地时区）
+export function localDayKey(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+// 跨过本地零点就把当日累计清零（跨重启也按真实日期滚动）
+export function rollDay(s: DaemonState): void {
+  const k = localDayKey();
+  if (s.dayKey !== k) { s.dayKey = k; s.dayCostUsd = 0; s.dayTokens = 0; }
+}
+
 export function requestStop(cfg: Config) { writeFileSync(cfg.stopPath, new Date().toISOString(), 'utf8'); }
 export function stopRequested(cfg: Config) { return existsSync(cfg.stopPath); }
 export function clearStop(cfg: Config) { try { if (existsSync(cfg.stopPath)) rmSync(cfg.stopPath); } catch { /* ignore */ } }
