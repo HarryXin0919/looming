@@ -32,6 +32,7 @@
   ],
   "author": "Harry Xin",
   "license": "MIT",
+  "publishConfig": { "registry": "https://registry.npmjs.org" },
   "dependencies": {
     "commander": "^12.1.0"
   },
