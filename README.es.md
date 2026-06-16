@@ -123,7 +123,7 @@ Un bucle autónomo se ejecuta **desatendido** y realiza acciones reales. Trátal
 
 - **Ejecútalo dentro de un repositorio git** sobre el que puedas hacer `reset`; idealmente un worktree o sandbox nuevo.
 - **Escribe salvaguardas en `mission.md`** ("nunca hacer force-push", "ninguna operación destructiva sin un commit"). Se incluyen en cada prompt.
-- Establece siempre **`--max-cost`** para que un bucle nocturno no se descontrole.
+- Pon siempre un tope al presupuesto para que un bucle nocturno no se descontrole: **`--max-cost`** (total acumulado) y/o **`--max-daily-cost`** / **`--max-daily-tokens`** (por día, se reinician a medianoche local y sobreviven a reinicios). Los topes diarios importan más ahora que Anthropic factura el uso de `claude -p` / Agent SDK en un crédito aparte a tarifas de API (junio de 2026): un tope diario detiene un bucle desbocado antes de que agote ese crédito.
 - `--dangerously-skip-permissions` lo vuelve totalmente autónomo: úsalo solo en un entorno aislado en el que confíes. Sin él, el bucle se bloquea en la primera herramienta no autorizada; en su lugar, apruébalas de antemano con `--allowed-tools`.
 
 ## 🎛️ Opciones
@@ -138,6 +138,8 @@ looming run [options]
       --delay <sec>                 pause between iterations (default 5)
       --max-iterations <n>          stop after n iterations (0 = unlimited)
       --max-cost <usd>              stop after $usd total (0 = unlimited)
+      --max-daily-cost <usd>        pause when today's spend hits $usd (resets at local midnight; 0 = unlimited)
+      --max-daily-tokens <n>        pause when today's tokens hit n (resets at local midnight; 0 = unlimited)
       --continue-session            reuse one Claude session instead of fresh each loop
       --dry-run                     print the prompt and exit (no Claude call)
 

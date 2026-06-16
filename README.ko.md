@@ -123,7 +123,7 @@ pm2 start "looming run --max-cost 5" --name looming   # pm2 (cross-platform)
 
 - `reset`할 수 있는 **git 저장소 안에서 실행하라** — 가급적 새 worktree나 샌드박스가 좋다.
 - **`mission.md`에 가드레일을 작성하라** ("never force-push", "no destructive ops without a commit"). 이는 모든 프롬프트에 포함된다.
-- 밤새 도는 루프가 폭주하지 않도록 항상 **`--max-cost`**를 설정하라.
+- 예산에 상한을 두어 밤새 도는 루프가 폭주하지 않게 하라: **`--max-cost`**(누적 총액) 및/또는 **`--max-daily-cost`** / **`--max-daily-tokens`**(일일, 로컬 자정에 초기화, 재시작에도 유지). 2026년 6월부터 Anthropic이 `claude -p` / Agent SDK 사용량을 별도의 종량제 credit으로 청구하므로 일일 상한이 더 중요하다 — 그 credit을 소진하기 전에 폭주하는 루프를 멈춘다.
 - `--dangerously-skip-permissions`는 루프를 진정한 손 떼기(hands-off) 상태로 만든다 — 신뢰할 수 있는 격리된 환경에서만 사용하라. 이 옵션 없이는 루프가 허용되지 않은 첫 번째 도구에서 멈춘다. 대신 `--allowed-tools`로 미리 승인하라.
 
 ## 🎛️ 옵션
@@ -138,6 +138,8 @@ looming run [options]
       --delay <sec>                 pause between iterations (default 5)
       --max-iterations <n>          stop after n iterations (0 = unlimited)
       --max-cost <usd>              stop after $usd total (0 = unlimited)
+      --max-daily-cost <usd>        pause when today's spend hits $usd (resets at local midnight; 0 = unlimited)
+      --max-daily-tokens <n>        pause when today's tokens hit n (resets at local midnight; 0 = unlimited)
       --continue-session            reuse one Claude session instead of fresh each loop
       --dry-run                     print the prompt and exit (no Claude call)
 

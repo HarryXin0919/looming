@@ -123,7 +123,7 @@ Ein autonomer Loop läuft **unbeaufsichtigt** und führt echte Aktionen aus. Beh
 
 - **Lass ihn in einem Git-Repository laufen**, das du `reset`en kannst — idealerweise in einem frischen Worktree oder einer Sandbox.
 - **Schreib Leitplanken in `mission.md`** („niemals force-pushen", „keine destruktiven Operationen ohne Commit"). Sie fließen in jeden Prompt ein.
-- Setz immer **`--max-cost`**, damit ein Loop über Nacht nicht aus dem Ruder läuft.
+- Begrenze immer das Budget, damit ein Loop über Nacht nicht aus dem Ruder läuft: **`--max-cost`** (Gesamtsumme) und/oder **`--max-daily-cost`** / **`--max-daily-tokens`** (pro Tag, Reset um lokale Mitternacht, übersteht Neustarts). Tageslimits sind jetzt wichtiger, da Anthropic die Nutzung von `claude -p` / Agent SDK auf einem separaten, nach API-Tarifen abgerechneten Guthaben verbucht (Juni 2026) — ein Tageslimit stoppt einen außer Kontrolle geratenen Loop, bevor er dieses Guthaben aufbraucht.
 - `--dangerously-skip-permissions` macht ihn wirklich freihändig — verwende es nur in einer abgeschotteten Umgebung, der du vertraust. Ohne es blockiert der Loop beim ersten nicht freigegebenen Tool; gib stattdessen vorab mit `--allowed-tools` frei.
 
 ## 🎛️ Optionen
@@ -138,6 +138,8 @@ looming run [options]
       --delay <sec>                 pause between iterations (default 5)
       --max-iterations <n>          stop after n iterations (0 = unlimited)
       --max-cost <usd>              stop after $usd total (0 = unlimited)
+      --max-daily-cost <usd>        pause when today's spend hits $usd (resets at local midnight; 0 = unlimited)
+      --max-daily-tokens <n>        pause when today's tokens hit n (resets at local midnight; 0 = unlimited)
       --continue-session            reuse one Claude session instead of fresh each loop
       --dry-run                     print the prompt and exit (no Claude call)
 

@@ -123,7 +123,7 @@ Um loop autônomo roda **sem supervisão** e executa ações reais. Trate-o à a
 
 - **Rode dentro de um repositório git** que você possa dar `reset` — idealmente em um worktree novo ou sandbox.
 - **Escreva guardrails em `mission.md`** ("never force-push", "no destructive ops without a commit"). Elas entram em todo prompt.
-- Sempre defina **`--max-cost`** para que um loop noturno não saia do controle.
+- Sempre limite o orçamento para que um loop noturno não saia do controle: **`--max-cost`** (total acumulado) e/ou **`--max-daily-cost`** / **`--max-daily-tokens`** (por dia, reiniciam à meia-noite local e sobrevivem a reinícios). Os limites diários importam mais agora que a Anthropic cobra o uso de `claude -p` / Agent SDK em um crédito separado a taxas de API (junho de 2026) — um teto diário interrompe um loop descontrolado antes que ele esgote esse crédito.
 - `--dangerously-skip-permissions` o torna realmente autônomo — use somente em um ambiente contido e de sua confiança. Sem essa flag, o loop trava na primeira ferramenta não autorizada; em vez disso, pré-aprove com `--allowed-tools`.
 
 ## 🎛️ Opções
@@ -138,6 +138,8 @@ looming run [options]
       --delay <sec>                 pause between iterations (default 5)
       --max-iterations <n>          stop after n iterations (0 = unlimited)
       --max-cost <usd>              stop after $usd total (0 = unlimited)
+      --max-daily-cost <usd>        pause when today's spend hits $usd (resets at local midnight; 0 = unlimited)
+      --max-daily-tokens <n>        pause when today's tokens hit n (resets at local midnight; 0 = unlimited)
       --continue-session            reuse one Claude session instead of fresh each loop
       --dry-run                     print the prompt and exit (no Claude call)
 

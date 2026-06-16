@@ -123,7 +123,7 @@ pm2 start "looming run --max-cost 5" --name looming   # pm2 (cross-platform)
 
 - **在一个你能 `reset` 的 git 仓库里运行** —— 最好是一个全新的 worktree 或沙箱。
 - **把护栏写进 `mission.md`**（"绝不 force-push"、"未先提交就不做破坏性操作"）。它们会进入每一条提示词。
-- 永远要设置 **`--max-cost`**，免得一个通宵循环失控烧钱。
+- 务必给预算设上限，免得通宵循环失控烧钱：**`--max-cost`**（累计总额）和/或 **`--max-daily-cost`** / **`--max-daily-tokens`**（每日，本地零点自动重置、跨重启保留）。自 2026 年 6 月 Anthropic 把 `claude -p` / Agent SDK 用量挪到单独按量计费的 credit 后，每日上限尤为重要——它能在烧光那份 credit 前先把跑飞的循环停住。
 - `--dangerously-skip-permissions` 能让它真正做到完全放手——只在你信任的受控环境里使用。不加这个参数时，循环会在第一个未被许可的工具处卡住；请改用 `--allowed-tools` 预先授权。
 
 ## 🎛️ 选项
@@ -138,6 +138,8 @@ looming run [options]
       --delay <sec>                 pause between iterations (default 5)
       --max-iterations <n>          stop after n iterations (0 = unlimited)
       --max-cost <usd>              stop after $usd total (0 = unlimited)
+      --max-daily-cost <usd>        pause when today's spend hits $usd (resets at local midnight; 0 = unlimited)
+      --max-daily-tokens <n>        pause when today's tokens hit n (resets at local midnight; 0 = unlimited)
       --continue-session            reuse one Claude session instead of fresh each loop
       --dry-run                     print the prompt and exit (no Claude call)
 

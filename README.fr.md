@@ -123,7 +123,7 @@ Une boucle autonome s'exécute **sans surveillance** et entreprend de vraies act
 
 - **Exécutez-la dans un dépôt git** que vous pouvez `reset` — idéalement un worktree neuf ou un bac à sable.
 - **Écrivez des garde-fous dans `mission.md`** (« ne jamais force-push », « pas d'opérations destructrices sans commit »). Ils sont intégrés à chaque prompt.
-- Définissez toujours **`--max-cost`** pour qu'une boucle nocturne ne puisse pas s'emballer.
+- Plafonnez toujours le budget pour qu'une boucle nocturne ne s'emballe pas : **`--max-cost`** (total cumulé) et/ou **`--max-daily-cost`** / **`--max-daily-tokens`** (par jour, réinitialisés à minuit local, persistants au redémarrage). Les plafonds quotidiens comptent davantage depuis qu'Anthropic facture l'usage de `claude -p` / Agent SDK sur un crédit distinct au tarif API (juin 2026) — un plafond quotidien arrête une boucle emballée avant qu'elle n'épuise ce crédit.
 - `--dangerously-skip-permissions` la rend véritablement autonome — ne l'utilisez que dans un environnement isolé en qui vous avez confiance. Sans cette option, la boucle se bloque au premier outil non autorisé ; pré-approuvez plutôt avec `--allowed-tools`.
 
 ## 🎛️ Options
@@ -138,6 +138,8 @@ looming run [options]
       --delay <sec>                 pause between iterations (default 5)
       --max-iterations <n>          stop after n iterations (0 = unlimited)
       --max-cost <usd>              stop after $usd total (0 = unlimited)
+      --max-daily-cost <usd>        pause when today's spend hits $usd (resets at local midnight; 0 = unlimited)
+      --max-daily-tokens <n>        pause when today's tokens hit n (resets at local midnight; 0 = unlimited)
       --continue-session            reuse one Claude session instead of fresh each loop
       --dry-run                     print the prompt and exit (no Claude call)
 
